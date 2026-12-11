@@ -1,0 +1,183 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="factory">
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.45 0.45 0.45 1</ambient>
+      <background>0.85 0.87 0.90 1</background>
+      <grid>false</grid>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0.5 0.5 4 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.45 0.15 -0.9</direction>
+    </light>
+
+    <!-- أرضية الغرفة تحت رجول الترابيزة -->
+    <model name="ground_plane">
+      <static>true</static>
+      <pose>0 0 -0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material><ambient>0.78 0.78 0.80 1</ambient><diffuse>0.82 0.82 0.84 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- الترابيزة الخشب (سطحها العلوي عند z = 0.0 بالظبط) -->
+    <model name="work_table">
+      <static>true</static>
+      <link name="table_link">
+        <collision name="top_col">
+          <pose>0.20 -0.05 -0.02 0 0 0</pose>
+          <geometry><box><size>1.25 0.95 0.04</size></box></geometry>
+        </collision>
+        <visual name="top_vis">
+          <pose>0.20 -0.05 -0.02 0 0 0</pose>
+          <geometry><box><size>1.25 0.95 0.04</size></box></geometry>
+          <material>
+            <ambient>0.28 0.18 0.10 1</ambient>
+            <diffuse>0.36 0.23 0.13 1</diffuse>
+            <specular>0.08 0.06 0.04 1</specular>
+          </material>
+        </visual>
+
+        <!-- الـ 4 رجول المعدن -->
+        <visual name="leg1"><pose>-0.375 -0.475 -0.395 0 0 0</pose>
+          <geometry><box><size>0.04 0.04 0.71</size></box></geometry>
+          <material><ambient>0.62 0.62 0.65 1</ambient><diffuse>0.70 0.70 0.73 1</diffuse></material></visual>
+        <visual name="leg2"><pose>-0.375 0.375 -0.395 0 0 0</pose>
+          <geometry><box><size>0.04 0.04 0.71</size></box></geometry>
+          <material><ambient>0.62 0.62 0.65 1</ambient><diffuse>0.70 0.70 0.73 1</diffuse></material></visual>
+        <visual name="leg3"><pose>0.775 -0.475 -0.395 0 0 0</pose>
+          <geometry><box><size>0.04 0.04 0.71</size></box></geometry>
+          <material><ambient>0.62 0.62 0.65 1</ambient><diffuse>0.70 0.70 0.73 1</diffuse></material></visual>
+        <visual name="leg4"><pose>0.775 0.375 -0.395 0 0 0</pose>
+          <geometry><box><size>0.04 0.04 0.71</size></box></geometry>
+          <material><ambient>0.62 0.62 0.65 1</ambient><diffuse>0.70 0.70 0.73 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- لوحة الشغل البيج فوق الترابيزة (سطحها العلوي عند z = 0.008) -->
+    <model name="workspace_pad">
+      <static>true</static>
+      <pose>0.30 0.02 0.004 0 0 0</pose>
+      <link name="pad_link">
+        <collision name="pad_col">
+          <geometry><box><size>0.18 0.24 0.008</size></box></geometry>
+          <surface><friction><ode><mu>1.4</mu><mu2>1.4</mu2></ode></friction></surface>
+        </collision>
+        <visual name="pad_vis">
+          <geometry><box><size>0.24 0.26 0.008</size></box></geometry>
+          <material>
+            <ambient>0.78 0.72 0.62 1</ambient>
+            <diffuse>0.85 0.79 0.69 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 3 صناديق الفرز الملونة مرصوصين في صف واحد على الترابيزة -->
+    <model name="red_bin">
+      <static>true</static>
+      <pose>0.215 -0.225 0 0 0 0</pose>
+      <link name="l">
+        <collision name="floor_c"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.072 0.072 0.005</size></box></geometry></collision>
+        <visual name="floor_v"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.072 0.072 0.005</size></box></geometry>
+          <material><ambient>0.75 0.12 0.12 0.90</ambient><diffuse>0.82 0.15 0.15 0.90</diffuse></material></visual>
+        <visual name="w1"><pose>0 0.034 0.010 0 0 0</pose><geometry><box><size>0.072 0.004 0.016</size></box></geometry>
+          <material><ambient>0.85 0.15 0.15 0.55</ambient><diffuse>0.85 0.15 0.15 0.55</diffuse></material></visual>
+        <visual name="w2"><pose>0 -0.034 0.010 0 0 0</pose><geometry><box><size>0.072 0.004 0.016</size></box></geometry>
+          <material><ambient>0.85 0.15 0.15 0.55</ambient><diffuse>0.85 0.15 0.15 0.55</diffuse></material></visual>
+        <visual name="w3"><pose>0.034 0 0.010 0 0 0</pose><geometry><box><size>0.004 0.072 0.016</size></box></geometry>
+          <material><ambient>0.85 0.15 0.15 0.55</ambient><diffuse>0.85 0.15 0.15 0.55</diffuse></material></visual>
+        <visual name="w4"><pose>-0.034 0 0.010 0 0 0</pose><geometry><box><size>0.004 0.072 0.016</size></box></geometry>
+          <material><ambient>0.85 0.15 0.15 0.55</ambient><diffuse>0.85 0.15 0.15 0.55</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="green_bin">
+      <static>true</static>
+      <pose>0.125 -0.225 0 0 0 0</pose>
+      <link name="l">
+        <collision name="floor_c"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.072 0.072 0.005</size></box></geometry></collision>
+        <visual name="floor_v"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.072 0.072 0.005</size></box></geometry>
+          <material><ambient>0.10 0.72 0.16 0.90</ambient><diffuse>0.12 0.78 0.18 0.90</diffuse></material></visual>
+        <visual name="w1"><pose>0 0.034 0.010 0 0 0</pose><geometry><box><size>0.072 0.004 0.016</size></box></geometry>
+          <material><ambient>0.12 0.78 0.18 0.55</ambient><diffuse>0.12 0.78 0.18 0.55</diffuse></material></visual>
+        <visual name="w2"><pose>0 -0.034 0.010 0 0 0</pose><geometry><box><size>0.072 0.004 0.016</size></box></geometry>
+          <material><ambient>0.12 0.78 0.18 0.55</ambient><diffuse>0.12 0.78 0.18 0.55</diffuse></material></visual>
+        <visual name="w3"><pose>0.034 0 0.010 0 0 0</pose><geometry><box><size>0.004 0.072 0.016</size></box></geometry>
+          <material><ambient>0.12 0.78 0.18 0.55</ambient><diffuse>0.12 0.78 0.18 0.55</diffuse></material></visual>
+        <visual name="w4"><pose>-0.034 0 0.010 0 0 0</pose><geometry><box><size>0.004 0.072 0.016</size></box></geometry>
+          <material><ambient>0.12 0.78 0.18 0.55</ambient><diffuse>0.12 0.78 0.18 0.55</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="blue_bin">
+      <static>true</static>
+      <pose>0.035 -0.225 0 0 0 0</pose>
+      <link name="l">
+        <collision name="floor_c"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.072 0.072 0.005</size></box></geometry></collision>
+        <visual name="floor_v"><pose>0 0 0.0025 0 0 0</pose><geometry><box><size>0.072 0.072 0.005</size></box></geometry>
+          <material><ambient>0.10 0.28 0.85 0.90</ambient><diffuse>0.12 0.32 0.90 0.90</diffuse></material></visual>
+        <visual name="w1"><pose>0 0.034 0.010 0 0 0</pose><geometry><box><size>0.072 0.004 0.016</size></box></geometry>
+          <material><ambient>0.12 0.32 0.90 0.55</ambient><diffuse>0.12 0.32 0.90 0.55</diffuse></material></visual>
+        <visual name="w2"><pose>0 -0.034 0.010 0 0 0</pose><geometry><box><size>0.072 0.004 0.016</size></box></geometry>
+          <material><ambient>0.12 0.32 0.90 0.55</ambient><diffuse>0.12 0.32 0.90 0.55</diffuse></material></visual>
+        <visual name="w3"><pose>0.034 0 0.010 0 0 0</pose><geometry><box><size>0.004 0.072 0.016</size></box></geometry>
+          <material><ambient>0.12 0.32 0.90 0.55</ambient><diffuse>0.12 0.32 0.90 0.55</diffuse></material></visual>
+        <visual name="w4"><pose>-0.034 0 0.010 0 0 0</pose><geometry><box><size>0.004 0.072 0.016</size></box></geometry>
+          <material><ambient>0.12 0.32 0.90 0.55</ambient><diffuse>0.12 0.32 0.90 0.55</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- الـ 3 مكعبات فوق لوحة الشغل البيج -->
+    <model name="red_box">
+      <pose>0.300 0.085 0.029 0 0 0.14</pose>
+      <link name="link">
+        <inertial><mass>0.06</mass><inertia><ixx>2e-5</ixx><iyy>2e-5</iyy><izz>2e-5</izz></inertia></inertial>
+        <collision name="col"><geometry><box><size>0.04 0.04 0.04</size></box></geometry>
+          <surface><friction><ode><mu>2.0</mu><mu2>2.0</mu2></ode></friction></surface></collision>
+        <visual name="vis"><geometry><box><size>0.04 0.04 0.04</size></box></geometry>
+          <material><ambient>0.8 0.1 0.1 1</ambient><diffuse>0.8 0.1 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="green_box">
+      <pose>0.270 0.015 0.029 0 0 -0.10</pose>
+      <link name="link">
+        <inertial><mass>0.06</mass><inertia><ixx>2e-5</ixx><iyy>2e-5</iyy><izz>2e-5</izz></inertia></inertial>
+        <collision name="col"><geometry><box><size>0.04 0.04 0.04</size></box></geometry>
+          <surface><friction><ode><mu>2.0</mu><mu2>2.0</mu2></ode></friction></surface></collision>
+        <visual name="vis"><geometry><box><size>0.04 0.04 0.04</size></box></geometry>
+          <material><ambient>0.1 0.78 0.15 1</ambient><diffuse>0.1 0.78 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="blue_box">
+      <pose>0.305 -0.055 0.029 0 0 0.08</pose>
+      <link name="link">
+        <inertial><mass>0.06</mass><inertia><ixx>2e-5</ixx><iyy>2e-5</iyy><izz>2e-5</izz></inertia></inertial>
+        <collision name="col"><geometry><box><size>0.04 0.04 0.04</size></box></geometry>
+          <surface><friction><ode><mu>2.0</mu><mu2>2.0</mu2></ode></friction></surface></collision>
+        <visual name="vis"><geometry><box><size>0.04 0.04 0.04</size></box></geometry>
+          <material><ambient>0.1 0.30 0.88 1</ambient><diffuse>0.1 0.30 0.88 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

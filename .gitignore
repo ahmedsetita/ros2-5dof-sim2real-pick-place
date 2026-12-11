@@ -1,0 +1,30 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Backups, logs & local temp files
+*.before_*
+*.bak
+*.swp
+*.log
+
+# Model weights & datasets (kept outside repo)
+*.pt
+*.onnx
+*.engine
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# TF debug outputs
+frames_*.gv
+frames_*.pdf

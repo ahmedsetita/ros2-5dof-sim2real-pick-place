@@ -1,0 +1,261 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fc_arm">
+  <material name="grey"><color rgba="0.45 0.45 0.45 1"/></material>
+  <material name="orange"><color rgba="0.9 0.45 0.1 1"/></material>
+  <material name="dark_grey"><color rgba="0.18 0.18 0.20 1"/></material>
+  <material name="silver"><color rgba="0.78 0.80 0.82 1"/></material>
+  <material name="rubber"><color rgba="0.08 0.08 0.10 1"/></material>
+
+  <xacro:macro name="box_in" params="m x y z cz:=0">
+    <inertial>
+      <origin xyz="0 0 ${cz}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0" iyy="${m*(x*x+z*z)/12}" iyz="0" izz="${m*(x*x+y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+  <xacro:macro name="cyl_in" params="m r h cz:=0">
+    <inertial>
+      <origin xyz="0 0 ${cz}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0" iyy="${m*(3*r*r+h*h)/12}" iyz="0" izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+
+  <link name="world"/>
+  <xacro:arg name="sim" default="true"/>
+
+  <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/></joint>
+
+  <link name="base_link">
+    <visual><origin xyz="0 0 0.025"/><geometry><cylinder radius="0.06" length="0.05"/></geometry><material name="dark_grey"/></visual>
+    <collision><origin xyz="0 0 0.025"/><geometry><cylinder radius="0.06" length="0.05"/></geometry></collision>
+    <xacro:cyl_in m="2.0" r="0.06" h="0.05" cz="0.025"/>
+  </link>
+
+  <joint name="shoulder_pan_joint" type="revolute">
+    <parent link="base_link"/><child link="link1"/><origin xyz="0 0 0.05"/><axis xyz="0 0 1"/>
+    <limit lower="-1.57" upper="1.57" effort="1.5" velocity="3.5"/><dynamics damping="0.08" friction="0.02"/>
+  </joint>
+  <link name="link1">
+    <visual><origin xyz="0 0 0.03"/><geometry><cylinder radius="0.045" length="0.06"/></geometry><material name="orange"/></visual>
+    <collision><origin xyz="0 0 0.03"/><geometry><cylinder radius="0.045" length="0.06"/></geometry></collision>
+    <xacro:cyl_in m="0.10" r="0.045" h="0.06" cz="0.03"/>
+  </link>
+
+  <joint name="shoulder_lift_joint" type="revolute">
+    <parent link="link1"/><child link="link2"/><origin xyz="0 0 0.06"/><axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="1.5" velocity="3.5"/><dynamics damping="0.08" friction="0.02"/>
+  </joint>
+  <link name="link2">
+    <visual><origin xyz="0 0 0.10"/><geometry><box size="0.04 0.04 0.20"/></geometry><material name="orange"/></visual>
+    <collision><origin xyz="0 0 0.10"/><geometry><box size="0.04 0.04 0.20"/></geometry></collision>
+    <xacro:box_in m="0.08" x="0.04" y="0.04" z="0.20" cz="0.10"/>
+  </link>
+
+  <joint name="elbow_joint" type="revolute">
+    <parent link="link2"/><child link="link3"/><origin xyz="0 0 0.20"/><axis xyz="0 1 0"/>
+    <limit lower="-0.60" upper="2.45" effort="1.5" velocity="3.5"/><dynamics damping="0.08" friction="0.02"/>
+  </joint>
+  <link name="link3">
+    <visual><origin xyz="0 0 0.09"/><geometry><box size="0.035 0.035 0.18"/></geometry><material name="orange"/></visual>
+    <collision><origin xyz="0 0 0.09"/><geometry><box size="0.035 0.035 0.18"/></geometry></collision>
+    <xacro:box_in m="0.06" x="0.035" y="0.035" z="0.18" cz="0.09"/>
+  </link>
+
+  <joint name="wrist_pitch_joint" type="revolute">
+    <parent link="link3"/><child link="link4"/><origin xyz="0 0 0.18"/><axis xyz="0 1 0"/>
+    <limit lower="-1.05" upper="2.05" effort="1.1" velocity="3.5"/><dynamics damping="0.05" friction="0.01"/>
+  </joint>
+  <link name="link4">
+    <visual><origin xyz="0 0 0.025"/><geometry><cylinder radius="0.025" length="0.05"/></geometry><material name="grey"/></visual>
+    <collision><origin xyz="0 0 0.025"/><geometry><cylinder radius="0.025" length="0.05"/></geometry></collision>
+    <xacro:cyl_in m="0.035" r="0.025" h="0.05" cz="0.025"/>
+  </link>
+
+  <joint name="wrist_roll_joint" type="revolute">
+    <parent link="link4"/><child link="link5"/><origin xyz="0 0 0.05"/><axis xyz="0 0 1"/>
+    <limit lower="-1.57" upper="1.57" effort="0.9" velocity="3.5"/><dynamics damping="0.04" friction="0.01"/>
+  </joint>
+  <link name="link5">
+    <visual><origin xyz="0 0 0.02"/><geometry><cylinder radius="0.02" length="0.04"/></geometry><material name="grey"/></visual>
+    <collision><origin xyz="0 0 0.02"/><geometry><cylinder radius="0.02" length="0.04"/></geometry></collision>
+    <xacro:cyl_in m="0.025" r="0.02" h="0.04" cz="0.02"/>
+  </link>
+
+  <!-- ===== Parallel 2-Finger Industrial Gripper ===== -->
+  <joint name="gripper_base_joint" type="fixed">
+    <parent link="link5"/><child link="gripper_base"/><origin xyz="0 0 0.04"/>
+  </joint>
+  <link name="gripper_base">
+    <!-- رقبة التثبيت -->
+    <visual><origin xyz="0 0 0.0075"/><geometry><cylinder radius="0.023" length="0.015"/></geometry><material name="dark_grey"/></visual>
+    <!-- جسم الموتور -->
+    <visual><origin xyz="0 0 0.031"/><geometry><box size="0.106 0.036 0.032"/></geometry><material name="dark_grey"/></visual>
+    <!-- خط برتقالي متناسق مع الذراع -->
+    <visual><origin xyz="0 0 0.031"/><geometry><box size="0.108 0.038 0.005"/></geometry><material name="orange"/></visual>
+    <!-- سكة الانزلاق المعدنية -->
+    <visual><origin xyz="0 0 0.052"/><geometry><box size="0.112 0.018 0.010"/></geometry><material name="silver"/></visual>
+    <collision><origin xyz="0 0 0.0285"/><geometry><box size="0.112 0.036 0.057"/></geometry></collision>
+    <xacro:box_in m="0.045" x="0.112" y="0.036" z="0.057" cz="0.0285"/>
+  </link>
+
+  <!-- ماكرو لبناء الصباعين بشكل متماثل -->
+  <xacro:macro name="gripper_finger" params="side sign is_mimic:=0">
+    <joint name="${side}_finger_joint" type="prismatic">
+      <parent link="gripper_base"/>
+      <child link="${side}_finger"/>
+      <origin xyz="${-0.048 * sign} 0 0.057"/>
+      <axis xyz="${sign} 0 0"/>
+      <limit lower="-0.005" upper="0.042" effort="15" velocity="0.2"/>
+      <dynamics damping="0.5" friction="0.05"/>
+      <xacro:if value="${is_mimic == 1}">
+        <mimic joint="left_finger_joint" multiplier="1" offset="0"/>
+      </xacro:if>
+    </joint>
+    <link name="${side}_finger">
+      <!-- عربة الانزلاق -->
+      <visual><origin xyz="0 0 0.006"/><geometry><box size="0.016 0.022 0.012"/></geometry><material name="silver"/></visual>
+      <!-- جسم الصباع المعدني -->
+      <visual><origin xyz="${0.002 * sign} 0 0.036"/><geometry><box size="0.010 0.018 0.048"/></geometry><material name="silver"/></visual>
+      <!-- كاوتش الإمساك الداخلي -->
+      <visual><origin xyz="${0.008 * sign} 0 0.044"/><geometry><box size="0.004 0.020 0.032"/></geometry><material name="rubber"/></visual>
+      <collision><origin xyz="${0.003 * sign} 0 0.036"/><geometry><box size="0.014 0.020 0.048"/></geometry></collision>
+      <xacro:box_in m="0.012" x="0.014" y="0.020" z="0.048" cz="0.032"/>
+    </link>
+    <gazebo reference="${side}_finger"><mu1>2.5</mu1><mu2>2.5</mu2></gazebo>
+  </xacro:macro>
+
+  <xacro:gripper_finger side="left"  sign="1"  is_mimic="0"/>
+  <xacro:gripper_finger side="right" sign="-1" is_mimic="1"/>
+
+  <!-- نقطة الالتقاط في نص كاوتش الصباعين بالظبط -->
+  <joint name="tool_joint" type="fixed">
+    <parent link="gripper_base"/><child link="tool0"/><origin xyz="0 0 0.101"/>
+  </joint>
+  <link name="tool0"/>
+
+  <ros2_control name="FcArmSystem" type="system">
+    <hardware>
+      <xacro:if value="$(arg sim)">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="$(arg sim)">
+        <plugin>fc_hardware/Esp32System</plugin>
+        <param name="udp_ip">192.168.4.1</param>
+        <param name="udp_port">8888</param>
+      </xacro:unless>
+    </hardware>
+    <xacro:macro name="jint" params="jname">
+      <joint name="${jname}">
+        <command_interface name="position"/>
+        <state_interface name="position"/><state_interface name="velocity"/><state_interface name="effort"/>
+      </joint>
+    </xacro:macro>
+    <xacro:jint jname="shoulder_pan_joint"/><xacro:jint jname="shoulder_lift_joint"/>
+    <xacro:jint jname="elbow_joint"/><xacro:jint jname="wrist_pitch_joint"/>
+    <xacro:jint jname="wrist_roll_joint"/><xacro:jint jname="left_finger_joint"/>
+    <joint name="right_finger_joint">
+      <param name="mimic">left_finger_joint</param>
+      <param name="multiplier">1</param>
+      <command_interface name="position"/>
+      <state_interface name="position"/><state_interface name="velocity"/><state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find fc_gazebo)/config/fc_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- ==================== Eye-in-Hand Wrist Camera ==================== -->
+  <link name="camera_link">
+    <!-- حامل معدني صغير يربط الكاميرا بجنب gripper_base -->
+    <visual name="cam_bracket">
+      <origin xyz="-0.002 0 0.011" rpy="0 0 0"/>
+      <geometry><box size="0.014 0.024 0.008"/></geometry>
+      <material name="cam_bracket_mat"><color rgba="0.20 0.20 0.24 1.0"/></material>
+    </visual>
+    <!-- جسم الكاميرا (متناسق وموازي لـ gripper_base) -->
+    <visual name="cam_body">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.018 0.050 0.018"/></geometry>
+      <material name="cam_body_mat"><color rgba="0.86 0.88 0.92 1.0"/></material>
+    </visual>
+    <!-- الواجهة الأمامية السوداء -->
+    <visual name="cam_faceplate">
+      <origin xyz="0.0095 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.002 0.044 0.014"/></geometry>
+      <material name="cam_face_mat"><color rgba="0.08 0.08 0.10 1.0"/></material>
+    </visual>
+    <!-- العدسة الرئيسية -->
+    <visual name="cam_lens_barrel">
+      <origin xyz="0.0135 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.0058" length="0.007"/></geometry>
+      <material name="cam_barrel_mat"><color rgba="0.14 0.14 0.17 1.0"/></material>
+    </visual>
+    <visual name="cam_lens_glass">
+      <origin xyz="0.0172 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.0044" length="0.001"/></geometry>
+      <material name="cam_glass_mat"><color rgba="0.05 0.58 0.98 1.0"/></material>
+    </visual>
+    <!-- عدسة مساعدة ولمبة تشغيل خضراء -->
+    <visual name="cam_aux_lens">
+      <origin xyz="0.011 0.015 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.003" length="0.003"/></geometry>
+      <material name="cam_aux_mat"><color rgba="0.06 0.22 0.48 1.0"/></material>
+    </visual>
+    <visual name="cam_led">
+      <origin xyz="0.011 -0.016 0.003" rpy="0 0 0"/>
+      <geometry><sphere radius="0.002"/></geometry>
+      <material name="cam_led_mat"><color rgba="0.10 0.95 0.20 1.0"/></material>
+    </visual>
+    <inertial>
+      <mass value="0.025"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+
+  <!-- تثبيت على جنب gripper_base (محور Y) في النص تمامًا وموازي للجريبر -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="gripper_base"/>
+    <child link="camera_link"/>
+    <origin xyz="0.0 0.031 0.010" rpy="1.5708 -1.5708 0"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0.019 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+  <gazebo reference="camera_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  <gazebo reference="camera_link">
+    <sensor name="wrist_cam" type="camera">
+      <pose>0.019 0 0 0 0 0</pose>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>15</update_rate>
+      <topic>/fc_cam/image</topic>
+      <ignition_frame_id>camera_optical_frame</ignition_frame_id>
+      <camera>
+        <camera_info_topic>/fc_cam/camera_info</camera_info_topic>
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.015</near>
+          <far>5.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+</robot>

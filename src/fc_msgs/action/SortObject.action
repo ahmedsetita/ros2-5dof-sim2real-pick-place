@@ -1,0 +1,13 @@
+# Goal
+string object_class        # red_box | green_box | blue_box | all
+---
+# Result
+bool success
+string failed_stage        # none | scan | detect | coarse | servo | grasp | lift | place
+string message
+float32 cycle_time_s
+---
+# Feedback
+string stage               # scan | detect | coarse | servo | grasp | lift | place
+float32 progress
+uint8 attempt
